@@ -121,7 +121,7 @@ object JarvisBrain {
         if ("telegram" in tokens && tokens.any { it in listOf("och", "top", "kir") }) {
             val q = tl.substringAfter("telegram").replace(Regex("\\b(ni|ning|dan|ga|och|top|kir|kanal\\w*|profil\\w*)\\b"), "").trim().replace("@", "")
             if (q.isNotEmpty()) {
-                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/${"UTF-8")}")).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/${"UTF-8"}")).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
                 done(ctx, "Telegramdan '$q' ochilmoqda, Janob.", onReply); return
             }
         }
@@ -129,7 +129,7 @@ object JarvisBrain {
         if ("instagram" in tokens && tokens.any { it in listOf("och", "top", "kir") }) {
             val q = tl.substringAfter("instagram").replace(Regex("\\b(ni|ning|dan|ga|och|top|kir|profil\\w*)\\b"), "").trim().replace("@", "")
             if (q.isNotEmpty()) {
-                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/${"UTF-8")}")).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/${"UTF-8"}")).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
                 done(ctx, "Instagramdan '$q' ochilmoqda, Janob.", onReply); return
             }
         }
