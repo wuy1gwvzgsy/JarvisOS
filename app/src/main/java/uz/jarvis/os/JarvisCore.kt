@@ -170,20 +170,36 @@ object JarvisBrain {
         Thread {
             try {
                 val rules = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("rules", "")
-                val sp = "Sen ${if (isUltron) "U.L.T.R.O.N. (qattiqqo\'l, strategik)" else "J.A.R.V.I.S. (sokin, yordamchi)"} AI tizimisan. 'Janob' deb murojaat qil. Qisqa va aniq o'zbekcha javob ber. Qoidalar: $rules. Savol: $prompt"
-                val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent").openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"; setRequestProperty("Content-Type", "application/json"); setRequestProperty("x-goog-api-key", API_KEY); doOutput = true
+                val sp = "Sen ${if (isUltron) "U.L.T.R.O.N." else "J.A.R.V.I.S."} sun'iy intellekt tizimisan. 'Janob' deb murojaat qil. Qisqa va aniq o'zbekcha javob ber. Qoidalar: $rules. Savol: $prompt"
+                val conn = (URL("https://generativelanguage.googleapis.com/v1beta/interactions").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("x-goog-api-key", API_KEY)
+                    doOutput = true
                 }
-                val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sp)))))
+                val body = JSONObject().put("model", "gemini-2.5-flash").put("input", sp)
                 conn.outputStream.write(body.toString().toByteArray())
-                val res = JSONObject(conn.inputStream.bufferedReader().readText())
-                val ans = res.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val raw = stream.bufferedReader().readText()
+                if (code !in 200..299) { cb("API ($code): $raw"); return@Thread }
+                val res = JSONObject(raw)
+                val outs = res.optJSONArray("outputs")
+                var ans = ""
+                if (outs != null && outs.length() > 0) {
+                    val last = outs.getJSONObject(outs.length() - 1)
+                    ans = last.optString("text", "")
+                    if (ans.isEmpty()) {
+                        val parts = last.optJSONObject("content")?.optJSONArray("parts")
+                        if (parts != null && parts.length() > 0) ans = parts.getJSONObject(0).optString("text", raw)
+                    }
+                }
+                if (ans.isEmpty()) ans = raw
                 done(ctx, ans, cb)
             } catch (e: Exception) { cb("Xato: ${e.message}") }
         }.start()
     }
 }
-
 class JarvisCoreService : Service(), TextToSpeech.OnInitListener {
     companion object {
         var activeTts: TextToSpeech? = null
