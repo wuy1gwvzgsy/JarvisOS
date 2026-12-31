@@ -10,10 +10,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - uses: android-actions/setup-android@v3
-      - run: |
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+      - name: Inject Key and Build APK
+        run: |
           sed -i "s/BUILD_SECRET_KEY/${{ secrets.GEMINI_KEY }}/g" app/src/main/java/uz/jarvis/os/JarvisCore.kt
-          gradle wrapper --gradle-version 8.2
-          ./gradlew assembleDebug
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: JARVIS-OS-APK
