@@ -20,6 +20,7 @@ import java.util.*
 
 object JarvisBrain {
     var API_KEY = "BUILD_SECRET_KEY"
+    var isUltron = false
     private const val PREFS = "jarvis_permanent_db"
 
     fun cleanUzWord(word: String): String {
@@ -65,6 +66,7 @@ object JarvisBrain {
             if (tokens.any { it in listOf("internet", "mobil", "4g", "5g") }) { auto?.toggleTile("Mobil internet", "Mobile data"); done(ctx, "Mobil internet boshqarildi, Janob.", onReply); return }
         }
 
+        if (tl == "ultron" || tl == "jarvis") { isUltron = (tl == "ultron"); JarvisCoreService.updatePitch(); done(ctx, if (isUltron) "U.L.T.R.O.N. rejimi faol, Janob." else "J.A.R.V.I.S. rejimi faol, Janob.", onReply); return }
         if (tl.startsWith("o'zingga qo'sh:") || tl.startsWith("yangi funksiya:")) {
             val rule = rawText.substringAfter(":").trim()
             val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -168,7 +170,7 @@ object JarvisBrain {
         Thread {
             try {
                 val rules = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("rules", "")
-                val sp = "Sen J.A.R.V.I.S. AI tizimisan. 'Janob' deb murojaat qil. Qisqa va aniq o'zbekcha javob ber. Qoidalar: $rules. Savol: $prompt"
+                val sp = "Sen ${if (isUltron) "U.L.T.R.O.N. (qattiqqo\'l, strategik)" else "J.A.R.V.I.S. (sokin, yordamchi)"} AI tizimisan. 'Janob' deb murojaat qil. Qisqa va aniq o'zbekcha javob ber. Qoidalar: $rules. Savol: $prompt"
                 val conn = (URL("https://https://googleapis.com").openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"; setRequestProperty("Content-Type", "application/json"); doOutput = true
                 }
@@ -185,6 +187,7 @@ object JarvisBrain {
 class JarvisCoreService : Service(), TextToSpeech.OnInitListener {
     companion object {
         var activeTts: TextToSpeech? = null
+        fun updatePitch() { activeTts?.setPitch(if (JarvisBrain.isUltron) 0.72f else 1.0f) }
         fun speakGlobal(ctx: Context, t: String) { activeTts?.speak(t.replace(Regex("[*#>]"), ""), TextToSpeech.QUEUE_FLUSH, null, "J") }
     }
     private var sr: SpeechRecognizer? = null
