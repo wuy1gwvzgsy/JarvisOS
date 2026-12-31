@@ -171,7 +171,7 @@ object JarvisBrain {
             try {
                 val rules = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("rules", "")
                 val sp = "Sen ${if (isUltron) "U.L.T.R.O.N. (qattiqqo\'l, strategik)" else "J.A.R.V.I.S. (sokin, yordamchi)"} AI tizimisan. 'Janob' deb murojaat qil. Qisqa va aniq o'zbekcha javob ber. Qoidalar: $rules. Savol: $prompt"
-                val conn = (URL("https://https://googleapis.com").openConnection() as HttpURLConnection).apply {
+                val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$API_KEY").openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"; setRequestProperty("Content-Type", "application/json"); doOutput = true
                 }
                 val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sp)))))
